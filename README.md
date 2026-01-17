@@ -151,37 +151,36 @@ You can install these directly through the Arduino IDE Library Manager or by clo
 ## 🖥️ Supported Kickr Hardware
 
 This project is designed for legacy Wahoo Kickr **smart** trainers that do not natively support VS.
-### What You Are Looking For
 
-You need a trainer that meets all of the following:
+**Project needs a trainer that meets all of the following:**
 
-1. BLE Cycling Power Service (CPS)–centric control
+1. **BLE Cycling Power Service (CPS)–centric control**
 
-- Uses Wahoo proprietary CPS Control Point
+	- Uses Wahoo proprietary CPS Control Point
 
-- Responds to CPS grade/SimMode
+	- Responds to CPS grade/SimMode
 
-- Uses CPS simulation to effect resistance
+	- Uses CPS simulation to effect resistance
 
-2. Historically pre-FTMS or early FTMS, but fully CPS-compliant
+2. **Historically pre-FTMS or early FTMS, but fully CPS-compliant**
 
-- Exposes CPS grade resistance behavior
+	- Exposes CPS grade resistance behavior
 
-- Optionally exposes FTMS only if it properly implements simulation
+	- Optionally exposes FTMS only if it properly implements simulation
 
-3. Firmware versions that did not relegate CPS simulation to “ignored”
+3. **Firmware versions that did not relegate CPS simulation to “ignored”**
 
-- Older firmware era before Wahoo’s FTMS evolution
+	- Older firmware era before Wahoo’s FTMS evolution
 
-4. No ZVS requirement
+4. **No ZVS requirement**
 
-- You are targeting legacy clients and control paths
+	- Project is targeting legacy clients and control paths
 
 Here are the Wahoo KICKR models and their approximate eras — grouped by how likely they are to support true CPS simulation:
 
 ### Tier A — Most Reliable for True CPS Simulation
 
-These are the units you should absolutely try to borrow first:
+These are the most obvious units:
 
 **KICKR (Gen1) — Wahoo KICKR Classic**
 
@@ -201,7 +200,7 @@ These are the units you should absolutely try to borrow first:
 
 	- Legacy simulation
 
-	- CPS-only MITM
+	- CPS-only
 
 **KICKR (Gen2) — Wahoo KICKR Classic with minor revisions**
 
@@ -255,9 +254,9 @@ Less predictable — firmware matters:
 
 ### Tier D — Not Suitable for Legacy CPS Simulation
 
-These **do not meet your requirement** because CPS simulation is either ignored or not consistently implemented:
+These **do not meet requirement** because CPS simulation is either ignored or not consistently implemented:
 
-- KICKR A9BD (your current tester) — CPS exposed, but simulation is ignored
+- KICKR A9## — CPS exposed, but simulation is ignored
 
 - KICKR with modern ZVS-first firmware — all CPS simulation suppressed
 
