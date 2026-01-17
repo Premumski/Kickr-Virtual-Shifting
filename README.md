@@ -108,7 +108,28 @@ On Wahoo trainers:
 Therefore:
 > **Virtual shifting on Wahoo is resistance remapping, not drivetrain modeling**.
 
-This is exactly why Wahoo never needed cadence or gear ratio internally.
+This is exactly why Wahoo never needed cadence or gear ratio internally.<br>
+**Choosing the mapping function** is important!<br>
+You do **not** want a linear mapping — that feels wrong.<br>
+A good, stable model is **logarithmic** or **power-based**, because:
++ Real gear steps feel exponential
++ Small gear changes shouldn’t cause massive grade jumps
+
+**Practical and proven approach**<br>
+`
+gearFactor = (R / R_ref) ^ α
+`
+
+Where:
+
+α ≈ 0.7 … 1.0 (tunable)
+
+R_ref = Zwift’s “neutral” gear (typically middle of cassette)
+
+Then:<br>
+`
+effectiveGrade = realGrade × gearFactor
+`
 
 The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → Kickr Smart bridge. The function/member is a.k.a. `UTILS::calculateGearedZwiftGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
 Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a remapped resistance grade.
