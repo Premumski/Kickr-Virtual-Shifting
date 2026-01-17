@@ -93,10 +93,8 @@ This automatic detection ensures that the Kickr Smart follows Zwift’s logic se
 <details>
 <summary><b>📐 How is resistance grade calculated?</b></summary>
 	
-**What is Virtual Shifting in reality?**
-
-Virtual Shifting does not change drivetrain physics in the trainer.
-
+What is Virtual Shifting in reality?<br>
+Virtual Shifting does not change drivetrain physics in the trainer.<br>
 It does one thing only:
 > It changes the *mechanical advantage* perceived by the rider by **modulating resistance**.
 
