@@ -91,10 +91,29 @@ This automatic detection ensures that the Kickr Smart follows Zwift’s logic se
 </details>
 
 <details>
-<summary><b>📐 How is Kickr FEC Track Resistance Grade calculated?</b></summary>
+<summary><b>📐 How is resistance grade calculated?</b></summary>
+	
+**What is Virtual Shifting in reality?**
+
+Virtual Shifting does not change drivetrain physics in the trainer.
+
+It does one thing only:
+> It changes the *mechanical advantage* perceived by the rider by **modulating resistance**.
+
+On real bikes:
++ Gear ratio changes torque ↔ cadence relationship
+  
+On Wahoo trainers:
++ Torque + flywheel speed drive resistance
++ There is no drivetrain model
+
+Therefore:
+> **Virtual shifting on Wahoo is resistance remapping, not drivetrain modeling**.
+
+This is exactly why Wahoo never needed cadence or gear ratio internally.
 
 The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → Kickr Smart bridge. The function/member is a.k.a. `UTILS::calculateGearedZwiftGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
-Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a resistance grade.
+Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a remapped resistance grade.
 
 The end result is that, whether the rider is shifting gears, rolling down a virtual hill, or grinding up Alpe du Zwift, the Kickr Smart receives a smooth and believable track resistance signal. The trainer “thinks” it is simply following a gradient profile, while in reality it is being fed a carefully reconstructed version of Zwift’s virtual world.
 </details>
