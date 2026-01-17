@@ -135,6 +135,8 @@ The workhorse function that does the core of the calculations, sits at the heart
 Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a remapped resistance grade.
 
 The end result is that, whether the rider is shifting gears, rolling down a virtual hill, or grinding up Alpe du Zwift, the Kickr Smart receives a smooth and believable track resistance signal. The trainer “thinks” it is simply following a gradient profile, while in reality it is being fed a carefully reconstructed version of Zwift’s virtual world.
+
+For further reading: [Alpha Explained](/docs/Alpha_Explained.md)
 </details>
 
 <details>
