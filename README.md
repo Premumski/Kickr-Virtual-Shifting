@@ -93,20 +93,8 @@ This automatic detection ensures that the Kickr Smart follows Zwift’s logic se
 <details>
 <summary><b>📐 How is Kickr FEC Track Resistance Grade calculated?</b></summary>
 
-The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → Kickr Smart bridge. The function/member is a.k.a. `UTILS::calculateFECTrackResistanceGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
-Its role is to take the information Zwift VS provides — **gear ratio**, **grade**, **rider and bike weight**, **CRR** and **Cw** — and translate it into something the Kickr Smart understands: an ANT+ FE-C Track Resistance grade.
-
-The calculation begins by applying two kinds of speed. On the one hand we have the **virtual Speed**, which is derived from the rider’s cadence, the selected virtual gear ratio, and the assumed wheel diameter. This represents how fast the bike *would* be going out on the road. On the other hand, there is the **measured Speed** reported by the trainer’s flywheel. This represents what the trainer is actually doing at that moment. These two speeds form the basis for all subsequent resistance forces.
-
-From there, the function reconstructs the three major forces acting on a rider in Zwift’s simulation:
-
-- **Rolling resistance**, which depends only on the total system weight and remains fairly constant.
-- **Wind resistance**, which Zwift models based purely on the rider’s speed through the air. Since Zwift itself does not add random wind gusts for solo riding, the calculation uses the measured speed reported by the trainer.
-- **Gravitational resistance**, which is where the magic of virtual shifting comes in. Using the virtual speed, the rider’s total weight, and the grade supplied by Zwift, the function determines how much of the resistance should come from climbing or descending.
-
-All three contributions are added together and compared against the theoretical resistance one would expect from riding a given slope outdoors. From this, the function reconstructs an **effective gradient** — essentially the slope that best explains the resistance forces the rider should be feeling under Zwift’s physics model. This effective gradient is then encoded into FE-C Track Resistance format, where `0x4E20` represents a flat road, and each step corresponds to 0.01% grade.
-
-A few safeguards ensure that the ride feels natural. Zwift already halves downhill grades before sending them to the trainer, so the function does not apply any further scaling — avoiding the pitfall of double-reducing descents. Likewise, extreme slopes are clipped to a realistic range of 20% and -2%. Uphill this prevents sudden spikes in resistance and keeps the trainer within its mechanical limits. Downhill this avoids excessive trainer acceleration, prevents totally *free* coasting and keeps workouts productive.
+The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → Kickr Smart bridge. The function/member is a.k.a. `UTILS::calculateGearedZwiftGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
+Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a resistance grade.
 
 The end result is that, whether the rider is shifting gears, rolling down a virtual hill, or grinding up Alpe du Zwift, the Kickr Smart receives a smooth and believable track resistance signal. The trainer “thinks” it is simply following a gradient profile, while in reality it is being fed a carefully reconstructed version of Zwift’s virtual world.
 </details>
@@ -117,11 +105,11 @@ The end result is that, whether the rider is shifting gears, rolling down a virt
 A common concern when using a bridge or simulation algorithm is whether it might interfere with the key performance data that Zwift displays: **power, cadence, heart rate, and speed**.  
 It is important to stress that this project does **not** alter or fabricate any of these values.
 
-- **Power and cadence** are always measured directly by the Kickr Smart trainer and reported unchanged to Zwift.  
+- **Power** (and optionally cadence) are always measured directly by the Kickr Smart trainer and reported unchanged to Zwift.  
 - **Heart rate** is passed through directly from your sensor without modification.  
 - **Speed** as shown in Zwift is determined by Zwift’s own physics engine (road gradient, drafting, and rider profile), not by the bridge.  
 
-What the bridge does is limited to **resistance control only**: it translates Zwift’s Virtual Shifting and gradient commands into messages that the Kickr Smart can understand.  
+What the bridge does is limited to **resistance control only**: it translates Zwift’s Virtual Shifting and gradient commands into control messages that the Kickr Smart can understand.  
 This affects how the trainer feels under your legs, but never the numbers that Zwift records or displays.
 
 In short:  
