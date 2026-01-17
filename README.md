@@ -156,25 +156,25 @@ This project is designed for legacy Wahoo Kickr **smart** trainers that do not n
 
 1. **BLE Cycling Power Service (CPS)–centric control**
 
-	- Uses Wahoo proprietary CPS Control Point
+	+ Uses Wahoo proprietary CPS Control Point
 
-	- Responds to CPS grade/SimMode
+	+ Responds to CPS grade/SimMode
 
-	- Uses CPS simulation to effect resistance
+	+ Uses CPS simulation to effect resistance
 
 2. **Historically pre-FTMS or early FTMS, but fully CPS-compliant**
 
-	- Exposes CPS grade resistance behavior
+	+ Exposes CPS grade resistance behavior
 
-	- Optionally exposes FTMS only if it properly implements simulation
+	+ Optionally exposes FTMS only if it properly implements simulation
 
 3. **Firmware versions that did not relegate CPS simulation to “ignored”**
 
-	- Older firmware era before Wahoo’s FTMS evolution
+	+ Older firmware era before Wahoo’s FTMS evolution
 
 4. **No ZVS requirement**
 
-	- Project is targeting legacy clients and control paths
+	+ Project is targeting legacy clients and control paths
 
 Here are the Wahoo KICKR models and their approximate eras — grouped by how likely they are to support true CPS simulation:
 
@@ -184,35 +184,35 @@ These are the most obvious units:
 
 **KICKR (Gen1) — Wahoo KICKR Classic**
 
-- Production: ~2014–2017
++ Production: ~2014–2017
 
-- Characteristics:
++ Characteristics:
 
-	- CPS-only control path
+	+ CPS-only control path
 
-	- Resistance responds to grade commands
+	+ Resistance responds to grade commands
 
-	- Proven CPS physics loop
+	+ Proven CPS physics loop
 
-	- No FTMS by default
+	+ No FTMS by default
 
-- Ideal for:
++ Ideal for:
 
-	- Legacy simulation
+	+ Legacy simulation
 
-	- CPS-only
+	+ CPS-only
 
 **KICKR (Gen2) — Wahoo KICKR Classic with minor revisions**
 
-- Production: ~2016–2018
++ Production: ~2016–2018
 
-- Characteristics:
++ Characteristics:
 
-	- Same architecture as Gen1
+	+ Same architecture as Gen1
 
-	- Some units may have early FTMS but under-the-hood behavior is still CPS-dominant
+	+ Some units may have early FTMS but under-the-hood behavior is still CPS-dominant
 
-	- Very likely to implement CPS simulation reliably
+	+ Very likely to implement CPS simulation reliably
 	
 ### Tier B — Transitional but Still Usable (Subject to Firmware)
 
@@ -220,19 +220,19 @@ These units sometimes behave well, depending on firmware:
 
 **KICKR Snap (Early Models)**
 
-- Production: ~2016–2018
++ Production: ~2016–2018
 
-- Middle-class direct-drive trainer
++ Middle-class direct-drive trainer
 
-- Known to implement CPS simulation
++ Known to implement CPS simulation
 
-- Often no FTMS or very early unfinished FTMS
++ Often no FTMS or very early unfinished FTMS
 
-- Resistance control via legacy CPS works reliably
++ Resistance control via legacy CPS works reliably
 
 Beware:
 
-- Some later Snap firmwares may have partial FTMS behavior
++ Some later Snap firmwares may have partial FTMS behavior
 
 ### Tier C — Mixed Behavior (Not Ideal, But Sometimes Works)
 
@@ -240,39 +240,39 @@ Less predictable — firmware matters:
 
 **KICKR Core (Early)**
 
-- Early FTMS support but may still honor CPS simulation depending on firmware version
++ Early FTMS support but may still honor CPS simulation depending on firmware version
 
-- Test on real hardware before committing
++ Test on real hardware before committing
 
 **KICKR v4 / v5 early builds**
 
-- Have FTMS by default
++ Have FTMS by default
 
-- CPS is present but simulation behavior can be ignored or suppressed
++ CPS is present but simulation behavior can be ignored or suppressed
 
-- Only use if you verify that CPS grade affects resistance
++ Only use if you verify that CPS grade affects resistance
 
 ### Tier D — Not Suitable for Legacy CPS Simulation
 
 These **do not meet requirement** because CPS simulation is either ignored or not consistently implemented:
 
-- KICKR A9## — CPS exposed, but simulation is ignored
++ KICKR A9## — CPS exposed, but simulation is ignored
 
-- KICKR with modern ZVS-first firmware — all CPS simulation suppressed
++ KICKR with modern ZVS-first firmware — all CPS simulation suppressed
 
-- Any KICKR post ~2020 with strong FTMS/ZVS dominance
++ Any KICKR post ~2020 with strong FTMS/ZVS dominance
 
-- Units that expect ZVS-native commands
++ Units that expect ZVS-native commands
 
 ### Important Note About Firmware Versions
 
 Even within a physical generation, **firmware matters**:
 
-- Older firmware builds (2015–2018 era) generally implement CPS resistance faithfully.
++ Older firmware builds (2015–2018 era) generally implement CPS resistance faithfully.
 
-- Later firmware (2019+) may have introduced partial FTMS and suppressed CPS simulation.
++ Later firmware (2019+) may have introduced partial FTMS and suppressed CPS simulation.
 
-### Recommendation Summary (in priority order)
+## 🚀 Recommendation Summary (in priority order)
 
 Ideal “Legacy CPS Simulation” trainers:
 
@@ -284,19 +284,19 @@ Ideal “Legacy CPS Simulation” trainers:
 
 **Secondary candidates (verify first):**
 
-- Early Wahoo KICKR Core
++ Early Wahoo KICKR Core
 
-- Early FTMS transitional units
++ Early FTMS transitional units
 
 **Avoid or verify carefully:**
 
-- KICKR A9 and newer
++ KICKR A9 and newer
 
-- KICKR v4/v5 with modern firmware
++ KICKR v4/v5 with modern firmware
 
-- Trainers with ZVS-only prominence
++ Trainers with ZVS-only prominence
 
-⚠️ If you test this on another model than the Neo, please share your results in [Discussions](https://github.com/Berg0162/Kickr-Virtual-Shifting/discussions).
+⚠️ If you test a `secondary` model, please share your results in [Discussions](https://github.com/Berg0162/Kickr-Virtual-Shifting/discussions).
 
 ## 🔌 Tested Boards
 
