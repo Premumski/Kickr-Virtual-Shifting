@@ -44,7 +44,7 @@ No cadence, no speed, no drivetrain simulation required.
 
 ## 3. Why linear scaling feels wrong
 
-If alpha = 1.0, the calculation becomes linear:
+If `alpha = 1.0`, the calculation becomes linear:
 
 ```text
 gearFactor = gearRatio / referenceGear
