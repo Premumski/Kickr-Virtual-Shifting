@@ -53,8 +53,8 @@ void setup() {
     Serial.flush();
     delay(1000); // Give Serial I/O time to settle
 #endif
-    LOG("ESP32 NimBLE KICKR Legacy Virtual Shifting Led Builtin");
-    LOG("------------------- Version %s -------------------", CODE_VERSION);
+    LOG("ESP32 NimBLE Legacy KICKR Virtual Shifting Led Builtin");
+    LOG("------------------- Version %s --------------------", CODE_VERSION);
     delay(200);
 #ifdef TACXNEO_FIRSTGENERATION
     LOG(" -> Tacx Neo First Generation modifications active!");
