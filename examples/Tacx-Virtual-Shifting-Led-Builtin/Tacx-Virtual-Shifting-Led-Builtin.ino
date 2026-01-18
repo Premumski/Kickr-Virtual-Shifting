@@ -11,13 +11,13 @@
                        GPL-3.0 license, check LICENSE for more information!
 
                       Full attribution and license details are included in:  
-               https://github.com/Berg0162/Tacx-Virtual-Shifting/blob/main/NOTICE.txt
+               https://github.com/Berg0162/Kickr-Virtual-Shifting/blob/main/NOTICE.txt
 
 ***************************************************************************************************
 
 Select and upload the example code to your ESP32 board
  1. Start the Serial Monitor to catch debugging info
- 2. Start/Power-On the Tacx Smart Trainer  
+ 2. Start/Power-On the KICKR Smart Trainer  
  3. Your ESP32 and Trainer will pair
  4. Start Zwift-App on your computer or tablet and wait....
  5. Search on the Zwift pairing screens for your ESP32 a.k.a. <KICKRS>
@@ -56,9 +56,6 @@ void setup() {
     LOG("ESP32 NimBLE Legacy KICKR Virtual Shifting Led Builtin");
     LOG("------------------- Version %s --------------------", CODE_VERSION);
     delay(200);
-#ifdef TACXNEO_FIRSTGENERATION
-    LOG(" -> Tacx Neo First Generation modifications active!");
-#endif
     
   // Init NimBLEManager 
   BLEmanager->init();
