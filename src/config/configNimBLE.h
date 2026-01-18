@@ -10,7 +10,7 @@
 // Wahoo has realeased KICKR (firmware) versions that expose FTMS in addition to CPS
 // Consult repository documentation to check in what rare cases this is usefull!
 // Uncomment "#define FTMS_ENABLE" to activate, ONLY when this is applicable to your setup!
-#define FTMS_ENABLE
+//#define FTMS_ENABLE
 
 // ---------------------------------------------------------------------------------------
 // Training Apps set MTU after connection from 23 to 255, this allows for max data throughput!
