@@ -1,6 +1,6 @@
-# Tacx-Virtual-Shifting based on the Seeed Studio XIAO ESP32S3 board
+# Kickr-Virtual-Shifting based on the Seeed Studio XIAO ESP32S3 board
 
-# Setup XIAO ESP32S3 for Tacx-Virtual-Shifting
+# Setup XIAO ESP32S3 for Kickr-Virtual-Shifting
 
 ## Arduino IDE 2.x
 The present code is developed on Arduino IDE 2.x. Notice that you will need an Arduino IDE that is tailored for this specific <b>Seeed Studio XIAO ESP32S3</b> processor! Please follow the installation instructions for the [Seeed Studio XIAO ESP32S3](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)<br>
