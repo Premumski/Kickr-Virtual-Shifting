@@ -378,7 +378,7 @@ See the [LICENSE](LICENSE) file for full details.
 
 ## 🔧 Basic Usage
 ```C++
-#include <TacxVirtualShifting.h>
+#include <KickrVirtualShifting.h>
 
 void setup() { 
   // Init NimBLEManager 
@@ -395,7 +395,7 @@ void setup() {
     }
   }
 
-  // TacxS is connected with the Trainer, start advertising TacxS for Zwift connection!
+  // KICKRS is connected with the Trainer, start advertising KICKRS for Zwift connection!
   BLEmanager->startAdvertising();
 }
 
