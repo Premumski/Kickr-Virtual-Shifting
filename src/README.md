@@ -65,15 +65,13 @@ Make configKickr.h settings to comply with your <b>Legacy Kickr FE-C</b> smart t
 // Calculated as Chainring/Sprocket --> 2.4 equals gear 12    
 #define DEFAULTGEARRATIO 2.4  // Default gear ratio of the bike (chainring / sprocket)
 
-/* Perceptual scaling exponent ALPHA (tunable)
-1.0	  Linear, harsh
-0.9	  Sharp, race-oriented
-0.8	  Natural, cassette-like (recommended)
-0.7	  Softer, forgiving
-0.6	  Very smooth, ERG-like
-------------------------------------------*/
+// Perceptual scaling exponent ALPHA (tunable)
+//  1.0	  Linear, harsh
+//  0.9	  Sharp, race-oriented
+//  0.8	  Natural, cassette-like (recommended)
+//  0.7	  Softer, forgiving
+//  0.6	  Very smooth, ERG-like
+// Check repo documentation: /docs/Alpha_Explained.md
 #define ALPHA 0.8
-
 ```
-
 <b>Warning</b>: When a new version of **Kickr-Virtual-Shifting** is installed in Arduino IDE 2 it will override <b>ALL</b> files of a previous version! If you have made modifications in a file that is part of `Kickr-Virtual-Shifting` --> <b>Make</b> a <b>copy</b> of the file(s) in question <b>BEFORE</b> you <b>install</b> a new library version!
