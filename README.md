@@ -37,9 +37,9 @@ This project bridges your trainer and Zwift so that **pressing shift buttons on 
 
 ## 🌟 Why this project?
 - Many Kickr smart trainers are still working great but lack VS support.
-- At minimal cost this project can unlock a similar experience and extend the lifespan of your trainer. 
-- Wahoo has enabled VS on **ONLY** selected relative new models.
-  - Wahoo was the first to deploy VS firmware update for Kickr smart trainers! The idea behind this firmware update is that shifting is now handled by the trainer rather than by Zwift... All wellknown trainer manufacturers have embraced this Zwift initiative, which changes the landscape considerably.
+- At minimal cost this project can unlock a similar experience and extend the lifespan of your trainer.
+- Wahoo began deploying VS for compatible KICKR trainers in early 2024. This feature was initially made available through firmware updates for the KICKR Core, KICKR v6, and KICKR Move models in February 2024. 
+- The idea behind this firmware update is that shifting is now handled by the trainer rather than by Zwift... All wellknown trainer manufacturers have embraced Zwift Virtual Shifting, which changes the landscape considerably.
 - This repo provides **an Arduino library + concise examples** so you can try VS yourself.
 
 ## 🛠 Who is this for?
