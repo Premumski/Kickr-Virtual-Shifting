@@ -22,8 +22,8 @@ const uint16_t ConnectionMaxInterval = 12;	// Max interval (15ms)
 const uint16_t ConnectionLatency = 0;   	// No slave latency (immediate response)
 const uint16_t ConnectionTimeout = 200; 	// Supervision timeout (2 seconds before disconnect)
 const uint16_t ScanInterval = 160;		    // Scan every 100ms (160 * 0.625ms)
-const uint16_t ScanWindow = 160;		    // Active scanning for 100ms (160 * 0.625ms)
-const uint16_t ConnectionMTU = 23;     	    // ATT (Attribute Protocol) Maximum Transmission Unit
+const uint16_t ScanWindow = 160;		      // Active scanning for 100ms (160 * 0.625ms)
+const uint16_t ConnectionMTU = 255;     	  // ATT (Attribute Protocol) Maximum Transmission Unit
 const uint16_t AdvertiseMinInterval = 160;	// 100ms (160 * 0.625ms)
 const uint16_t AdvertiseMaxInterval = 240;	// 150ms (240 * 0.625ms)
 ```
