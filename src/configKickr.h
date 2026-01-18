@@ -13,13 +13,13 @@
 // Calculated as Chainring/Sprocket --> 2.4 equals gear 12 
 #define DEFAULTGEARRATIO 2.4  // Default gear ratio of the bike (chainring / sprocket)
 
-/* Perceptual scaling exponent ALPHA (tunable)
-1.0	  Linear, harsh
-0.9	  Sharp, race-oriented
-0.8	  Natural, cassette-like (recommended)
-0.7	  Softer, forgiving
-0.6	  Very smooth, ERG-like
-------------------------------------------*/
+// Perceptual scaling exponent ALPHA (tunable)
+//  1.0	  Linear, harsh
+//  0.9	  Sharp, race-oriented
+//  0.8	  Natural, cassette-like (recommended)
+//  0.7	  Softer, forgiving
+//  0.6	  Very smooth, ERG-like
+// Check repo documentation: /docs/Alpha_Explained.md
 #define ALPHA 0.8
 
 #endif // CONFIG_KICKR_H
