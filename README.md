@@ -159,12 +159,10 @@ The bridge makes your KICKR Smart respond correctly to Zwift VS commands, but yo
 
 ## 📚 Dependencies
 **ESP32 MCU Hardware**
-
 + **Supported MCU's** with **NimBLE-Arduino**
     - Espressif: ESP32, ESP32C3, ESP32S3
 
 **Software**
-
 This **Kickr-Virtual-Shifting** library relies on the following Arduino libraries:
 + Arduino core for ESP32
   - [Arduino core for ESP32](https://github.com/espressif/arduino-esp32)
@@ -337,17 +335,14 @@ If you try a different board, please share your results via [Discussions](https:
 ## 🪄 Central configuration
 All configuration settings have been gathered in one config directory `../documents/arduino/libaries/Kickr-Virtual-Shifting/src/config` for <b>Debug</b>-, <b>NimBLE</b>- and <b>Kickr</b>-configurations. Check this out: [Configuring Kickr-Virtual-Shifting](src/config/README.md)<br>
 
-## 🚀 Improvements in v1.0.1
-
-Release **v1.0.1** extends Kickr-Virtual-Shifting with both **broader platform support** and **enhanced ride feedback**, bringing legacy KICKR trainers closer to the experience of modern VS-enabled models.
-
+## 🚀 ROUVY App Support
 <details>
-<summary><b>🚴 ROUVY App Support</b></summary>
+<summary><b>ROUVY</b></summary>
     
 **ROUVY** is an indoor cycling platform focused on realistic routes, training, and events.  
 In **February 2025**, ROUVY added support for Zwift-style Virtual Shifting (VS), enabling interoperability with compatible hardware.
 
-Starting with **v1.0.1**, the **Kickr-Virtual-Shifting** library supports:
+This **Kickr-Virtual-Shifting** library supports:
 - **Zwift App**
 - **ROUVY App**
 
