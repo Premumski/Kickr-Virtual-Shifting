@@ -107,7 +107,7 @@ On Wahoo trainers:
 + There is no drivetrain model
 
 Therefore:
-> **Virtual shifting on Wahoo is resistance remapping, not drivetrain modeling**.
+> **Virtual shifting on Wahoo trainers is resistance remapping, not drivetrain modeling**.
 
 This is exactly why Wahoo never needed cadence or gear ratio internally.<br>
 **Choosing the mapping function** is important!<br>
