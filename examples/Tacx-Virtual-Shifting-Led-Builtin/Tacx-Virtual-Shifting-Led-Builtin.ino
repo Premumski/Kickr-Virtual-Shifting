@@ -40,7 +40,10 @@ the pairing screens! Notice: Zwift extends device names with additional numbers 
 #define DEBUG
 
 // --------------------------------------------------------------------------------------------
-#include <TacxVirtualShifting.h>
+#include <KickrVirtualShifting.h>
+
+// Use the builtin Led of your board to indicate status of the ESP32-Trainer connection
+#include "ledBuiltinHelper.h"
 
 void setup() {
 #ifdef DEBUG  
@@ -50,14 +53,29 @@ void setup() {
     Serial.flush();
     delay(1000); // Give Serial I/O time to settle
 #endif
-    LOG("ESP32 NimBLE KICKR Legacy Virtual Shifting");
-    LOG("--------------- Version %s --------------", CODE_VERSION);
+    LOG("ESP32 NimBLE KICKR Legacy Virtual Shifting Led Builtin");
+    LOG("------------------- Version %s -------------------", CODE_VERSION);
     delay(200);
+#ifdef TACXNEO_FIRSTGENERATION
+    LOG(" -> Tacx Neo First Generation modifications active!");
+#endif
     
   // Init NimBLEManager 
   BLEmanager->init();
+
   // Start scanning for a trainer
   BLEmanager->startScanning();
+
+  // Create LED FreeRTOS task pinned to core 0 (WiFi/BLE stack usually lives on core 0 too)
+  xTaskCreatePinnedToCore(
+    ledTask,         // Task function
+    "LED Task",      // Name (for debugging)
+    1024,            // Stack size (bytes)
+    nullptr,         // Parameter
+    1,               // Priority
+    nullptr,         // Task handle
+    xTaskCoreID0     // Core
+  );
 
   // Wait until the Peripheral/Trainer is successfuly connected or has a timeout
   const long TIMEOUT = millis() + 10000; // Within 10 seconds it should have found a Tacx trainer!
