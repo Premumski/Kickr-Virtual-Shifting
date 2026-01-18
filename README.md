@@ -335,7 +335,7 @@ If you try a different board, please share your results via [Discussions](https:
 ## 🪄 Central configuration
 All configuration settings have been gathered in one config directory `../documents/arduino/libaries/Kickr-Virtual-Shifting/src/config` for <b>Debug</b>-, <b>NimBLE</b>- and <b>Kickr</b>-configurations. Check this out: [Configuring Kickr-Virtual-Shifting](src/config/README.md)<br>
 
-## 🚀 ROUVY App Support
+## 🚴 ROUVY App Support
 <details>
 <summary><b>ROUVY</b></summary>
     
