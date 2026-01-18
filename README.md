@@ -8,20 +8,20 @@
 [![GitHub issues](https://img.shields.io/github/issues/Berg0162/Kickr-Virtual-Shifting)](https://github.com/Berg0162/Kickr-Virtual-Shifting/issues)
 [![GitHub Discussions](https://img.shields.io/github/discussions/Berg0162/Kickr-Virtual-Shifting)](https://github.com/Berg0162/Kickr-Virtual-Shifting/discussions)
 
-**Virtual Shifting (VS) for Legacy Wahoo Kickr Smart trainers, that are deprived of the Wahoo VS-enabling firmware update.**
+**Virtual Shifting (VS) for Legacy Wahoo KICKR Smart trainers, that are deprived of the Wahoo VS-enabling firmware update.**
 
 
 ## 🚴 What is Virtual Shifting (VS)?
 Virtual Shifting lets you “change gears” on your smart trainer without touching your bike’s drivetrain.  
 Instead of physically moving your chain across cogs, software simulates different gear ratios and adjusts trainer resistance accordingly.  
 
-This feature is standard on newer Wahoo Kickr Smart trainers — but older models never received the firmware update. That’s where this project comes in.  
+This feature is standard on newer Wahoo KICKR Smart trainers — but older models never received the firmware update. That’s where this project comes in.  
 
-**Goal:** Bring VS to legacy Wahoo Kickr Smart trainers so that cyclists can experience the benefits of virtual shifting *without needing to buy new trainer hardware*. 
+**Goal:** Bring VS to legacy Wahoo KICKR Smart trainers so that cyclists can experience the benefits of virtual shifting *without needing to buy new trainer hardware*. 
 
 ## 🔧 What do you need to try Virtual Shifting?
 At the very minimum, you need:  
-- A **Wahoo Kickr Smart trainer** (legacy model without VS support).  
+- A **Wahoo KICKR Smart trainer** (legacy model without VS support).  
 - A **Zwift Click device** (traded by Zwift).
     - The Click is handy because it can be moved around and mounted in different spots on the handlebars and elsewhere. Notice that these are also offered in online marketplaces now, by people that have bought later a Zwift Play device.
 
@@ -39,14 +39,14 @@ This project bridges your trainer and Zwift so that **pressing shift buttons on 
 Wahoo began deploying VS for compatible KICKR trainers in early 2024. This feature was initially made available through firmware updates for the KICKR Core, KICKR v6, and KICKR Move models in February 2024.<br> 
 The idea behind this firmware update is that shifting is now handled by the trainer rather than by Zwift... 
 - All wellknown trainer manufacturers have embraced Zwift Virtual Shifting, which changes the landscape considerably.
-- Many Kickr smart trainers are still working great but lack VS support (never got the firmware update!)
+- Many KICKR smart trainers are still working great but lack VS support (never got the firmware update!)
 - At minimal cost this project can unlock a similar experience and extend the lifespan of your trainer.
 - This repo provides **an Arduino library + concise examples** so you can try VS yourself.
 
 ## 🛠 Who is this for?
 This project is written with (novice) **programmers who are also cyclists** in mind.  
 If you:  
-- Have a Kickr smart trainer that is deprived of the Wahoo VS-enabling firmware update  
+- Have a KICKR smart trainer that is deprived of the Wahoo VS-enabling firmware update  
 - Are curious about VS,  
 - Know a little Arduino programming (or want to learn), then this repo is for you. 🚀  
 
@@ -60,9 +60,9 @@ You don’t need to hack the internals — just upload the example sketche(s) an
 - **`/media`** → applied images store.
 
 ## 🪄 How the code works?
-At its core, this project acts as a **bridge** between Zwift Virtual Shifting (VS) and the legacy Kickr Smart trainer.  
-Zwift sends commands over BLE in formats that the Kickr Smart does not natively understand. The bridge intercepts these commands, interprets whether Zwift is asking for a target power, a road gradient, or a virtual gear change, and then translates them into the **CPS- or FTMS-messages** that the trainer *does* support.  
-In this way, the legacy Kickr Smart trainer behaves as if it had native Zwift VS support, even though its firmware was never updated for it.
+At its core, this project acts as a **bridge** between Zwift Virtual Shifting (VS) and the legacy KICKR Smart trainer.  
+Zwift sends commands over BLE in formats that the KICKR Smart does not natively understand. The bridge intercepts these commands, interprets whether Zwift is asking for a target power, a road gradient, or a virtual gear change, and then translates them into the **CPS- or FTMS-messages** that the trainer *does* support.  
+In this way, the legacy KICKR Smart trainer behaves as if it had native Zwift VS support, even though its firmware was never updated for it.
 
 <details>
 <summary><b>🚴 Supported Trainer Modes</b></summary>
@@ -72,7 +72,7 @@ Which mode is active is not set explicitly by Zwift, but is inferred from the ty
 
 - **ERG_MODE**  
   When Zwift sends a *Target Power* command (e.g. during a workout block in a `.zwo` file), the bridge switches into ERG mode.  
-  In this mode the trainer is controlled purely by power targets: the Kickr Smart is instructed to hold the requested wattage, regardless of cadence, speed, or gear.
+  In this mode the trainer is controlled purely by power targets: the KICKR Smart is instructed to hold the requested wattage, regardless of cadence, speed, or gear.
 
 - **SIM_MODE**  
   When Zwift sends a *grade value* (`zwiftGrade`) without virtual shifting active, the bridge passes this value directly on to the trainer using CPS or FTMS control commands.  
@@ -81,14 +81,14 @@ Which mode is active is not set explicitly by Zwift, but is inferred from the ty
 - **SIM_MODE + Virtual Shifting**  
   When Zwift VS sends a non-zero *gear ratio*, the bridge switches into Virtual Shifting mode.  
   Here the raw grade from Zwift is not used directly; instead, the bridge calculates an *effective grade* that takes into account the rider’s cadence, the chosen virtual gear ratio, total weight and resistance forces.  
-  This reconstructed grade is then sent to CPS or FTMS Control Point, making the Kickr Smart behave as if it natively supported Zwift’s virtual gearing.
+  This reconstructed grade is then sent to CPS or FTMS Control Point, making the KICKR Smart behave as if it natively supported Zwift’s virtual gearing.
 
 In short:  
 - **Target Power received → ERG mode**  
 - **Grade received without gear ratio → SIM mode**  
 - **Gear ratio received → Virtual Shifting mode**  
 
-This automatic detection ensures that the Kickr Smart follows Zwift’s logic seamlessly, even though it never received official firmware support for Virtual Shifting.
+This automatic detection ensures that the KICKR Smart follows Zwift’s logic seamlessly, even though it never received official firmware support for Virtual Shifting.
 </details>
 
 <details>
@@ -132,10 +132,10 @@ Then:<br>
 effectiveGrade = realGrade × gearFactor
 `
 
-The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → Kickr Smart bridge. The function/member is a.k.a. `UTILS::calculateGearedZwiftGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
-Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the Kickr Smart understands: a remapped resistance grade.
+The workhorse function that does the core of the calculations, sits at the heart of the ESP32 Virtual Shifting → KICKR Smart bridge. The function/member is a.k.a. `UTILS::calculateGearedZwiftGrade(..)` and can be found for further inspection at `/src/utilities.cpp`.
+Its role is to take the information Zwift VS provides — **gear ratio** and **grade** — and translate it into something the KICKR Smart understands: a remapped resistance grade.
 
-The end result is that, whether the rider is shifting gears, rolling down a virtual hill, or grinding up Alpe du Zwift, the Kickr Smart receives a smooth and believable track resistance signal. The trainer “thinks” it is simply following a gradient profile, while in reality it is being fed a carefully reconstructed version of Zwift’s virtual world.
+The end result is that, whether the rider is shifting gears, rolling down a virtual hill, or grinding up Alpe du Zwift, the KICKR Smart receives a smooth and believable track resistance signal. The trainer “thinks” it is simply following a gradient profile, while in reality it is being fed a carefully reconstructed version of Zwift’s virtual world.
 
 For further reading: [Alpha Explained](/docs/Alpha_Explained.md)
 </details>
@@ -146,15 +146,15 @@ For further reading: [Alpha Explained](/docs/Alpha_Explained.md)
 A common concern when using a bridge or simulation algorithm is whether it might interfere with the key performance data that Zwift displays: **power, cadence, heart rate, and speed**.  
 It is important to stress that this project does **not** alter or fabricate any of these values.
 
-- **Power** (and optionally cadence) are always measured directly by the Kickr Smart trainer and reported unchanged to Zwift.  
+- **Power** (and optionally cadence) are always measured directly by the KICKR Smart trainer and reported unchanged to Zwift.  
 - **Heart rate** is passed through directly from your sensor without modification.  
 - **Speed** as shown in Zwift is determined by Zwift’s own physics engine (road gradient, drafting, and rider profile), not by the bridge.  
 
-What the bridge does is limited to **resistance control only**: it translates Zwift’s Virtual Shifting and gradient commands into control messages that the Kickr Smart can understand.  
+What the bridge does is limited to **resistance control only**: it translates Zwift’s Virtual Shifting and gradient commands into control messages that the KICKR Smart can understand.  
 This affects how the trainer feels under your legs, but never the numbers that Zwift records or displays.
 
 In short:  
-The bridge makes your Kickr Smart respond correctly to Zwift VS commands, but your power output and ride data remain 100% authentic and untouched.
+The bridge makes your KICKR Smart respond correctly to Zwift VS commands, but your power output and ride data remain 100% authentic and untouched.
 </details>
 
 ## 📚 Dependencies
@@ -177,9 +177,9 @@ This **Kickr-Virtual-Shifting** library relies on the following Arduino librarie
 
 You can install these directly through the Arduino IDE Library Manager or by cloning the repos to your Arduino/libraries folder.
 
-## 🖥️ Supported Kickr Hardware
+## 🖥️ Supported KICKR Hardware
 
-This project is designed for legacy Wahoo Kickr **smart** trainers that do not natively support VS.
+This project is designed for legacy Wahoo KICKR **smart** trainers that do not natively support VS.
 
 **Project needs a trainer that meets all of the following:**
 
@@ -317,7 +317,7 @@ If you try a different board, please share your results via [Discussions](https:
 <summary><b>Select and upload the example code to your ESP32 board</b></summary>
 
  1. Start the Serial Monitor to catch debugging info
- 2. Start/Power-On the Kickr Smart Trainer  
+ 2. Start/Power-On the KICKR Smart Trainer  
  3. Your ESP32 and Trainer will pair
  4. Start Zwift-App on your computer or tablet and wait....
  5. Search on the Zwift pairing screens for your ESP32 a.k.a. **KICKRS**
@@ -339,7 +339,7 @@ All configuration settings have been gathered in one config directory `../docume
 
 ## 🚀 Improvements in v1.0.1
 
-Release **v1.0.1** extends Kickr-Virtual-Shifting with both **broader platform support** and **enhanced ride feedback**, bringing legacy Kickr trainers closer to the experience of modern VS-enabled models.
+Release **v1.0.1** extends Kickr-Virtual-Shifting with both **broader platform support** and **enhanced ride feedback**, bringing legacy KICKR trainers closer to the experience of modern VS-enabled models.
 
 <details>
 <summary><b>🚴 ROUVY App Support</b></summary>
@@ -387,7 +387,7 @@ void setup() {
   BLEmanager->startScanning();
 
   // Wait until the Peripheral/Trainer is successfuly connected or has a timeout
-  const long TIMEOUT = millis() + 10000; // Within 10 seconds it should have found a Kickr trainer!
+  const long TIMEOUT = millis() + 10000; // Within 10 seconds it should have found a KICKR trainer!
   while(!BLEmanager->clientIsConnected) {
     delay(100);
     if(millis() > TIMEOUT) {
