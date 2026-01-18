@@ -61,7 +61,7 @@ You don’t need to hack the internals — just upload the example sketche(s) an
 
 ## 🪄 How the code works?
 At its core, this project acts as a **bridge** between Zwift Virtual Shifting (VS) and the legacy KICKR Smart trainer.  
-Zwift sends commands over BLE in formats that the KICKR Smart does not natively understand. The bridge intercepts these commands, interprets whether Zwift is asking for a target power, a road gradient, or a virtual gear change, and then translates them into the **CPS- or FTMS-messages** that the trainer *does* support.  
+Zwift sends commands over BLE in formats that the KICKR Smart does not natively understand. The bridge intercepts these commands, interprets whether Zwift is asking for a target power, a road gradient, or a virtual gear change, and then translates them into the **CPS- or FTMS-messages (optionally)** that the trainer *does* support.  
 In this way, the legacy KICKR Smart trainer behaves as if it had native Zwift VS support, even though its firmware was never updated for it.
 
 <details>
