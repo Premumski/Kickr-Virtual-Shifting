@@ -267,7 +267,8 @@ Even within a physical generation, **firmware matters**:
 + Later firmware (2019+) may have introduced partial FTMS and suppressed CPS simulation.
 </details>
 
-## 🚀 Recommendation Summary (in priority order)
+<details>
+<summary><b>Recommendation Summary (in priority order)</b></summary>
 
 Ideal “Legacy CPS Simulation” trainers:
 1. Wahoo KICKR (Gen1)
@@ -284,6 +285,7 @@ Ideal “Legacy CPS Simulation” trainers:
 + Trainers with ZVS-only prominence
 
 ⚠️ If you test a `secondary` model, please share your results in [Discussions](https://github.com/Berg0162/Kickr-Virtual-Shifting/discussions).
+</details>
 
 ## 🔌 Tested Boards
 
