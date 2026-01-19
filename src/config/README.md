@@ -3,7 +3,7 @@
 # configNimBLE.h
 Make configNimBLE.h settings to comply with your <b>Legacy KICKR</b> smart trainer.
 
-+ Open file, edit and save(!): `/documents/arduino/libraries/Kickr-Virtual-Shifting/src/config/configNimBLE.h`
++ Open file, edit and save(!): `/documents/arduino/libraries/KickrVirtualShifting/src/config/configNimBLE.h`
 
 Kickr-Virtual-Shifting <b>NimBLE-Arduino</b> configuration options:
 ```C++
@@ -33,7 +33,7 @@ Kickr-Virtual-Shifting has a fine-grained scheme for allowing debug-messages dur
 
 Make configDEBUG.h settings to comply with the status of your <b>Kickr-Virtual-Shifting</b> setup.
 
-+ Open file, edit and save(!): `/documents/arduino/libraries/Kickr-Virtual-Shifting/src/config/configDEBUG.h`
++ Open file, edit and save(!): `/documents/arduino/libraries/KickrVirtualShifting/src/config/configDEBUG.h`
 
 Kickr-Virtual-Shifting <b>Debug</b> configuration options:
 
@@ -48,7 +48,7 @@ Kickr-Virtual-Shifting <b>Debug</b> configuration options:
 # configKickr.h
 Make configKickr.h settings to comply with your <b>Legacy Kickr FE-C</b> smart trainer.
 
-+ Open file, edit and save(!): `/documents/arduino/libraries/Kickr-Virtual-Shifting/src/config/configKickr.h`
++ Open file, edit and save(!): `/documents/arduino/libraries/KickrVirtualShifting/src/config/configKickr.h`
 
 + Set your <b>KICKR</b>-configuration for use with <b>Kickr-Virtual-Shifting</b>:
 
