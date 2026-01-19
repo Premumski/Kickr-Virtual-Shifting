@@ -51,7 +51,7 @@ void setup() {
     delay(1000); // Give Serial I/O time to settle
 #endif
     LOG("ESP32 NimBLE Legacy KICKR Virtual Shifting");
-    LOG("-------------- Version %s ------------", CODE_VERSION);
+    LOG("-------------- Version %s -------------", CODE_VERSION);
     delay(200);
     
   // Init NimBLEManager 
