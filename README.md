@@ -22,7 +22,8 @@ This feature is standard on newer Wahoo KICKR Smart trainers — but older model
 At the very minimum, you need:  
 - A **Wahoo KICKR Smart trainer** (legacy model without VS support).  
 - A **Zwift Click device** (traded by Zwift).
-    - The Click is handy because it can be moved around and mounted in different spots on the handlebars and elsewhere. Notice that these are also offered in online marketplaces now, by people that have bought later a Zwift Play device.
+    - The Click is handy because it can be moved around and mounted in different spots on the handlebars and elsewhere. Notice that these are also offered in online marketplaces now, by people that have bought newer version(s) or a Zwift Play device.<br>
+	**❗NOTICE: You can test Kickr-Virtual-Shifting without having/using a Zwift Click device❗**
 
 👉 That’s it! No need for extra gadgets.  
 
@@ -76,7 +77,7 @@ Which mode is active is not set explicitly by Zwift, but is inferred from the ty
 - **SIM_MODE**  
   When Zwift sends a *grade value* (`zwiftGrade`) without virtual shifting active, the bridge passes this value directly on to the trainer using CPS or FTMS control commands.  
   The trainer then applies resistance according to the simulated slope, just like in a normal Zwift ride without VS enabled.<br>
-  **❗NOTICE: You can test Kickr-Virtual-Shifting without having/using a Zwift Click device ❗**
+  **❗NOTICE: This mode enables you to test Kickr-Virtual-Shifting without having/using a Zwift Click device ❗**
 
 - **SIM_MODE + Virtual Shifting**  
   When Zwift VS sends a non-zero *gear ratio*, the bridge switches into Virtual Shifting mode.  
@@ -162,14 +163,12 @@ The bridge makes your KICKR Smart respond correctly to Zwift VS commands, but yo
 + **Supported MCU's** with **NimBLE-Arduino**
     - Espressif: ESP32, ESP32C3, ESP32S3
 
-**Software**
+**Software**<br>
 This **Kickr-Virtual-Shifting** library relies on the following Arduino libraries:
 + Arduino core for ESP32
   - [Arduino core for ESP32](https://github.com/espressif/arduino-esp32)
-
 + NimBLE-Arduino (v2.x) → for Bluetooth Low Energy communication.
   - [NimBLE-Arduino version 2.x](https://github.com/h2zero/NimBLE-Arduino)
-
 + ULEB128 → Unsigned little endian base 128 implementation for encoding and decoding
   - [uleb128](https://github.com/bolderflight/uleb128)
 
@@ -198,7 +197,8 @@ This project is designed for legacy Wahoo KICKR **smart** trainers that do not n
 
 Here are the Wahoo KICKR models and their approximate eras — grouped by how likely they are to support true CPS simulation:
 
-### Tier A — Most Reliable for True CPS Simulation
+<details>
+<summary><b>Tier A — Most Reliable for True CPS Simulation</b></summary>
 
 These are the most obvious units:
 **KICKR (Gen1) — Wahoo KICKR Classic**
@@ -218,8 +218,10 @@ These are the most obvious units:
 	+ Same architecture as Gen1
 	+ Some units may have early FTMS but under-the-hood behavior is still CPS-dominant
 	+ Very likely to implement CPS simulation reliably
-	
-### Tier B — Transitional but Still Usable (Subject to Firmware)
+</details>	
+
+<details>
+<summary><b>Tier B — Transitional but Still Usable (Subject to Firmware)</b></summary>
 
 These units sometimes behave well, depending on firmware:
 **KICKR Snap (Early Models)**
@@ -231,8 +233,10 @@ These units sometimes behave well, depending on firmware:
 
 Beware:
 + Some later Snap firmwares may have partial FTMS behavior
+</details>
 
-### Tier C — Mixed Behavior (Not Ideal, But Sometimes Works)
+<details>
+<summary><b>Tier C — Mixed Behavior (Not Ideal, But Sometimes Works)</b></summary>
 
 Less predictable — firmware matters:
 **KICKR Core (Early)**
@@ -243,20 +247,25 @@ Less predictable — firmware matters:
 + Have FTMS by default
 + CPS is present but simulation behavior can be ignored or suppressed
 + Only use if you verify that CPS grade affects resistance
+</details>
 
-### Tier D — Not Suitable for Legacy CPS Simulation
+<details>
+<summary><b>Tier D — Not Suitable for Legacy CPS Simulation</b></summary>
 
 These **do not meet requirement** because CPS simulation is either ignored or not consistently implemented:
 + KICKR A9## — CPS exposed, but simulation is ignored
 + KICKR with modern ZVS-first firmware — all CPS simulation suppressed
 + Any KICKR post ~2020 with strong FTMS/ZVS dominance
 + Units that expect ZVS-native commands
+</details>
 
-### Important Note About Firmware Versions
+<details>
+<summary><b>Important Note About Firmware Versions</b></summary>
 
 Even within a physical generation, **firmware matters**:
 + Older firmware builds (2015–2018 era) generally implement CPS resistance faithfully.
 + Later firmware (2019+) may have introduced partial FTMS and suppressed CPS simulation.
+</details>
 
 ## 🚀 Recommendation Summary (in priority order)
 
@@ -325,7 +334,7 @@ If you try a different board, please share your results via [Discussions](https:
 
 
 ## 🪄 Central configuration
-All configuration settings have been gathered in one config directory `../documents/arduino/libaries/Kickr-Virtual-Shifting/src/config` for <b>Debug</b>-, <b>NimBLE</b>- and <b>Kickr</b>-configurations. Check this out: [Configuring Kickr-Virtual-Shifting](src/config/README.md)<br>
+All configuration settings have been gathered in one config directory `../documents/arduino/libaries/KickrVirtualShifting/src/config` for <b>Debug</b>-, <b>NimBLE</b>- and <b>Kickr</b>-configurations. Check this out: [Configuring Kickr-Virtual-Shifting](src/config/README.md)<br>
 
 ## 🚴 ROUVY App Support
 <details>
