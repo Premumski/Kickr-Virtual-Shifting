@@ -75,7 +75,8 @@ Which mode is active is not set explicitly by Zwift, but is inferred from the ty
 
 - **SIM_MODE**  
   When Zwift sends a *grade value* (`zwiftGrade`) without virtual shifting active, the bridge passes this value directly on to the trainer using CPS or FTMS control commands.  
-  The trainer then applies resistance according to the simulated slope, just like in a normal Zwift ride without VS enabled.
+  The trainer then applies resistance according to the simulated slope, just like in a normal Zwift ride without VS enabled.<br>
+  **❗NOTICE: You can test Kickr-Virtual-Shifting without having/using a Zwift Click device ❗**
 
 - **SIM_MODE + Virtual Shifting**  
   When Zwift VS sends a non-zero *gear ratio*, the bridge switches into Virtual Shifting mode.  
