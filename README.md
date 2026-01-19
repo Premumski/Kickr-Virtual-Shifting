@@ -326,7 +326,7 @@ If you try a different board, please share your results via [Discussions](https:
  7. Pair: Controls, your Zwift Click device and optionally others
  8. Pair: Heartrate (optionally)
  9. Select any Zwift ride you like
-10. Make Serial Monitor output window visible on top of the Zwift window 
+10. Make Serial Monitor output window visible 
 11. Hop on the bike: do the work and feel resistance change when shifting and with road inclination
 12. Inspect the info presented by Serial Monitor.....
  
