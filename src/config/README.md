@@ -46,7 +46,7 @@ Kickr-Virtual-Shifting <b>Debug</b> configuration options:
 ```
 
 # configKickr.h
-Make configKickr.h settings to comply with your <b>Legacy Kickr FE-C</b> smart trainer.
+Make configKickr.h settings to comply with your <b>Legacy Kickr</b> smart trainer.
 
 + Open file, edit and save(!): `/documents/arduino/libraries/KickrVirtualShifting/src/config/configKickr.h`
 
