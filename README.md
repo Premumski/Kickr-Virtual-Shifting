@@ -23,7 +23,7 @@ At the very minimum, you need:
 - A **Wahoo KICKR Smart trainer** (legacy model without VS support).  
 - A **Zwift Click device** (traded by Zwift).
     - The Click is handy because it can be moved around and mounted in different spots on the handlebars and elsewhere. Notice that these are also offered in online marketplaces now, by people that have bought newer version(s) or a Zwift Play device.<br>
-	**❗NOTICE: You can test Kickr-Virtual-Shifting without having/using a Zwift Click device❗**
+**❗NOTICE: You can test Kickr-Virtual-Shifting without having/using a Zwift Click device❗**
 
 👉 That’s it! No need for extra gadgets.  
 
