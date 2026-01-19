@@ -91,7 +91,7 @@ If only one default value is chosen, **`alpha = 0.8`** is the safest and most br
 ## 5. How to tune alpha
 1. Use a steady climb (≈ 6–8%)
 2. Disable ERG mode
-3. Set difficulty to 100%
+3. Set Zwift difficulty to 100%
 4. Shift through gears slowly
 
 Guidelines:
