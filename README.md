@@ -311,7 +311,7 @@ Two boards have their own **setup instructions** in `/docs` to ensure correct co
 
 The selfcontained T-Dongle-S3 has a dedicated github repo
 - **[Kickr-Dongle-VS](https://github.com/Berg0162/Kickr-Dongle-VS)**
-- 
+ 
 👉 Other ESP32-based boards may work as well, but are not tested.  
 If you try a different board, please share your results via [Discussions](https://github.com/Berg0162/Kickr-Virtual-Shifting/discussions) 
 
