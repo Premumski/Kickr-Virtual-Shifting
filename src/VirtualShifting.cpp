@@ -7,6 +7,7 @@
 
 // Include CPS class
 #include "CyclingPower.h"
+#include "Telemetry.h"
 
 // Include FTMS Class
 #include "FitnessMachine.h"
@@ -305,6 +306,11 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
             if (requestValues.find(0x00) != requestValues.end()) {
               zwiftPower = requestValues.at(0x00);
             }
+            TELEMETRY::lastZwiftCommandMs = millis();
+            if (TELEMETRY::zwiftTargetPower != (uint16_t)zwiftPower || TELEMETRY::mode != 3)
+              TELEMETRY::log(TELEMETRY::FROM_ZWIFT, "ERG-Ziel %u W", (unsigned)zwiftPower);
+            TELEMETRY::zwiftTargetPower = (uint16_t)zwiftPower;
+            TELEMETRY::mode = 3;
             notifyZwiftAsyncTrainerData();
 #ifdef FTMS_ENABLE
             FTMS::getInstance()->updateTrainerResistance(zwiftTrainerMode, zwiftPower, zwiftGrade, zwiftGearRatio);
@@ -330,6 +336,8 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
               zwiftCrr = requestValues.at(0x20); 
               LOG(" -> zwiftCrr: %6.4f", (zwiftCrr / 100000.0));
             }
+            TELEMETRY::lastZwiftCommandMs = millis();
+            TELEMETRY::zwiftGrade_x100 = (int32_t)zwiftGrade;  // too frequent for the event log
             notifyZwiftAsyncTrainerData();
             UTILS::setTrainerCrr(zwiftCrr/100000.0); // Update current Coefficient of Rolling Resistance
             UTILS::setTrainerCw(zwiftCw/10000.0); // Update current Coefficient of Wind Resistance
@@ -355,6 +363,14 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
             // Publish the current gear (e.g. for the dongle display), 0 = Virtual Shifting off
             UTILS::currentGearRatio = (float)zwiftGearRatio/10000;
             UTILS::currentGear = (zwiftGearRatio == 0) ? 0 : UTILS::getGearNumberFromRatio((float)zwiftGearRatio/10000);
+            TELEMETRY::lastZwiftCommandMs = millis();
+            if (TELEMETRY::zwiftRatio_x10000 != (uint32_t)zwiftGearRatio || TELEMETRY::mode == 3 || TELEMETRY::mode == 0) {
+              if (zwiftGearRatio == 0) TELEMETRY::log(TELEMETRY::FROM_ZWIFT, "Virtual Shifting aus (SIM)");
+              else if (UTILS::currentGear > 0) TELEMETRY::log(TELEMETRY::FROM_ZWIFT, "Gang %d (%.2f)", UTILS::currentGear, UTILS::currentGearRatio);
+              else TELEMETRY::log(TELEMETRY::FROM_ZWIFT, "Uebersetzung %.2f", UTILS::currentGearRatio);
+            }
+            TELEMETRY::zwiftRatio_x10000 = (uint32_t)zwiftGearRatio;
+            TELEMETRY::mode = (zwiftGearRatio == 0) ? 1 : 2;
 
             if (requestValues.find(0x20) != requestValues.end()) {
               zwiftBicycleWeight = requestValues.at(0x20);
@@ -363,6 +379,7 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
               }
               LOG(" -> zwiftBicycleWeight: %4.1f zwiftUserWeight: %4.1f", (float)zwiftBicycleWeight/100, \
                                                                                       (float)zwiftUserWeight/100);
+              TELEMETRY::zwiftWeightKg = ((float)zwiftBicycleWeight + (float)zwiftUserWeight) / 100.0f;
                                                                                       
 #ifdef VS_WHEEL_CIRCUMFERENCE_METHOD
               // Total mass = rider + bike; sent to the trainer (0x43) by CPS::updateTrainerResistance()

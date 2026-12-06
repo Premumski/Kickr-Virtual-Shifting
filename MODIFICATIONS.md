@@ -32,6 +32,11 @@ Modified by Premumski, 2026-12-06. Every changed source file carries a notice at
 8. **Current gear / gear ratio** exposed as `UTILS::currentGear` / `UTILS::currentGearRatio` (used by the
    dongle display in [Premumski/Kickr-Dongle-VS](https://github.com/Premumski/Kickr-Dongle-VS)).
 
+9. **Live telemetry** (`src/Telemetry.h/.cpp`, new): power, cadence and measurement rate from the KICKR,
+   Zwift's requests (mode, gear, grade, ERG target, weight), everything sent to the KICKR (wheel
+   circumference, grade, ERG, simulation parameters), KICKR response time of each command and an event
+   log. Used by the live web page of [Premumski/Kickr-Dongle-VS](https://github.com/Premumski/Kickr-Dongle-VS).
+
 ## Protocol references (information only, no code copied)
 
 - Wheel circumference unit (0.1 mm) and Wahoo command layout: GoldenCheetah (`src/Train/BT40Device.cpp`),

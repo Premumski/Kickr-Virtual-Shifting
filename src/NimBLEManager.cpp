@@ -8,6 +8,7 @@
 // Include all NimBLE constants
 #include "config/configNimBLE.h"
 #include "Utilities.h"
+#include "Telemetry.h"
 
 #include "GenericAccess.h"
 #include "DeviceInformation.h"
@@ -210,6 +211,7 @@ void NimBLEManager::serverConnectionCallbacksOnConnect(NimBLEServer* pServer, Ni
   LOG("Waiting for Client Device to set 'Notify/Indicate' enabled for relevant Characteristics...");
 #endif
   serverIsConnected = true;
+  TELEMETRY::log(TELEMETRY::INFO, "Zwift verbunden");
   if (clientIsConnected)
     clientSubscribeToAll(true);  // Tell the client to send data now!
 };
@@ -217,6 +219,8 @@ void NimBLEManager::serverConnectionCallbacksOnConnect(NimBLEServer* pServer, Ni
 
 void NimBLEManager::serverConnectionCallbacksOnDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) {
   serverIsConnected = false;  // to disable loop() a.s.a.p.
+  TELEMETRY::log(TELEMETRY::INFO, "Zwift getrennt (Grund %d)", reason);
+  TELEMETRY::mode = 0;
   // Get some Disconnection parameters of the peer device.
   uint16_t ConnectionHandle = connInfo.getConnHandle();
   uint8_t RemoteAddress[6] = {};
@@ -259,6 +263,7 @@ void NimBLEManager::clientConnectionCallbacksOnConnect(NimBLEClient* pClient) {
 
 void NimBLEManager::clientConnectionCallbacksOnDisconnect(NimBLEClient* pClient, int reason) {
   clientIsConnected = false;
+  TELEMETRY::log(TELEMETRY::INFO, "KICKR getrennt (Grund %d)", reason);
   clientIsDiscoveringServices = false;
   char fullMacAddress[18] = {};
   UTILS::ConvertMacAddress(fullMacAddress, clientPeerAddress, false);  // true -> Native Format
@@ -347,6 +352,7 @@ bool NimBLEManager::clientConnectServer(void) {
   clientIsDiscoveringServices = false;
   // KICKR is connected !
   clientIsConnected = true;
+  TELEMETRY::log(TELEMETRY::INFO, "KICKR verbunden: %s", trainerName);
   return true;
 }
 
@@ -387,6 +393,7 @@ void NimBLEManager::clientScanCallbacksOnResult(const NimBLEAdvertisedDevice* ad
         return;
       }
       LOG("Trainer found: [%s] [%s] -> connecting", name.c_str(), address.c_str());
+      TELEMETRY::log(TELEMETRY::INFO, "Trainer gefunden: %s", name.c_str());
       NimBLEDevice::getScan()->stop();
       trainerDevice = advertisedDevice;  // NIMBLE --> Just save the reference now, no need to copy the object
       // Create dedicated xTask and make the client connection work!

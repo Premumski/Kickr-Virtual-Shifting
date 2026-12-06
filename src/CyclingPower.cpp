@@ -7,6 +7,7 @@
 #include "NimBLEManager.h"
 #include "Utilities.h"
 #include "VirtualShifting.h"
+#include "Telemetry.h"
 #include "config/configNimBLE.h"
 // ------------------------------------------------------------------------------------------------
 // COMPILER DIRECTIVE to allow/suppress DEBUG messages that help debugging...
@@ -116,6 +117,7 @@ void CPS::client_CP_Measurement_Notify_Callback(NimBLERemoteCharacteristic* pBLE
   memcpy(&trainerInstantPower, &buffer[2], 2); // Transfer buffer fields to variable
   // Cadence from crank revolution data (if the KICKR sends it)
   parseCrankCadence(buffer, length);
+  TELEMETRY::measurement(trainerInstantPower, getInstantCadence(), haveCrankData);
   // Push fresh power/cadence to Zwift's Virtual Shifting channel on EVERY trainer measurement.
   // The original only did this when Zwift happened to send a grade/ERG command, so Zwift
   // received power on that channel late and irregularly, and cadence always as 0.
@@ -376,8 +378,11 @@ void CPS::xTaskClientWriteWithResponse(void* parameter) {
         continue;
       }
 
+      uint32_t writeStart = millis();
       bool ok = cps->pRemote_CP_ControlPoint_Chr->writeValue(item.data, item.length, true);
+      TELEMETRY::writeDone(ok, millis() - writeStart);
       if (!ok) {
+        TELEMETRY::log(TELEMETRY::INFO, "KICKR: Befehl 0x%02X fehlgeschlagen", item.data[0]);
         LOG(">>> CPS CP Error: write failed");
       }
 
@@ -397,6 +402,8 @@ bool CPS::client_WriteWithResponse(uint8_t* data, size_t length) {
     // Wait briefly if the queue is full instead of silently dropping the command
     if (xQueueSend(writeQueue, &item, pdMS_TO_TICKS(100)) != pdTRUE) {
       LOG(">>> CPS CP Error: write queue full, command dropped");
+      TELEMETRY::commandsFailed = TELEMETRY::commandsFailed + 1;
+      TELEMETRY::log(TELEMETRY::INFO, "Warteschlange voll: Befehl 0x%02X verworfen", data[0]);
       return false;
     }
     return true;
@@ -433,7 +440,12 @@ bool CPS::write_WheelCircumference_mm(double circumference_mm) {
     cpwtData[0], cpwtData[1], cpwtData[2], circumference_01mm / 10.0);
 
   // Legacy KICKR requires write-with-response
-  return client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  bool queued = client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  if (queued) {
+    TELEMETRY::sentCircumferenceMm = circumference_01mm / 10.0f;
+    TELEMETRY::log(TELEMETRY::TO_KICKR, "Radumfang %.1f mm", circumference_01mm / 10.0);
+  }
+  return queued;
 };
 
 bool CPS::write_SimParameters(double totalWeightKg, double crr, double cw) {
@@ -442,7 +454,12 @@ bool CPS::write_SimParameters(double totalWeightKg, double crr, double cw) {
   double r = crr * WAHOO_CRR_SCALE;  if (r < 0) r = 0;  if (r > 65535.0) r = 65535.0;
   double c = cw  * WAHOO_CW_SCALE;   if (c < 0) c = 0;  if (c > 65535.0) c = 65535.0;
   LOG("Sim parameters: weight %.1f kg, Crr %.4f, Cw %.3f kg/m", totalWeightKg, crr, cw);
-  return write_SimMode((uint16_t)lround(w), (uint16_t)lround(r), (uint16_t)lround(c));
+  bool queued = write_SimMode((uint16_t)lround(w), (uint16_t)lround(r), (uint16_t)lround(c));
+  if (queued) {
+    TELEMETRY::sentWeightKg = totalWeightKg; TELEMETRY::sentCrr = crr; TELEMETRY::sentCw = cw;
+    TELEMETRY::log(TELEMETRY::TO_KICKR, "Sim-Modus: %.1f kg, Crr %.4f, Cw %.3f", totalWeightKg, crr, cw);
+  }
+  return queued;
 };
 
 void CPS::resetWheelMethodState(void) {
@@ -502,7 +519,9 @@ bool CPS::write_SimGrade(float grade) {
     cpwtData[0], cpwtData[1], cpwtData[2], grade);
 
   // Legacy Kickr requires write-with-response
-  return client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  bool queued = client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  if (queued) TELEMETRY::sentGrade = grade;  // too frequent for the event log
+  return queued;
 };
 
 void CPS::setTrainerInNeutral(void) {
@@ -541,7 +560,11 @@ void CPS::write_ErgMode(uint16_t targetPower_W) {
   );
 
   // Legacy KICKR requires write-with-response
-  client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  if (client_WriteWithResponse(cpwtData, sizeof(cpwtData))) {
+    if (TELEMETRY::sentErgPower != targetPower_W)
+      TELEMETRY::log(TELEMETRY::TO_KICKR, "ERG %u W", targetPower_W);
+    TELEMETRY::sentErgPower = targetPower_W;
+  }
 };
 
 void CPS::updateTrainerResistance(UTILS::TrainerMode zwiftTrainerMode, uint64_t zwiftPower, int64_t zwiftGrade, uint64_t zwiftGearRatio) {
