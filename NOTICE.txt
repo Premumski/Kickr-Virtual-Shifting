@@ -12,3 +12,10 @@ https://github.com/JuergenLeber/SHIFTR
 
 This project includes code from the qdomyos-zwift project (GPL-3.0 License) 
 https://github.com/cagnulein/qdomyos-zwift
+
+------------------------------------------------------------------------------------------------
+Modified version
+Modifications Copyright (C) 2026 Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting)
+Licensed under the GNU General Public License v3.0, like the original work.
+A list of all modifications is given in MODIFICATIONS.md; each modified file carries a notice
+with the date of modification.

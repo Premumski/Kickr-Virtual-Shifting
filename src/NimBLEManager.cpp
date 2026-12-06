@@ -1,3 +1,8 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #include "NimBLEManager.h"
 
 // Include all NimBLE constants
@@ -235,6 +240,7 @@ void NimBLEManager::clientConnectionCallbacksOnConnect(NimBLEClient* pClient) {
   */
   NimBLEAddress MyAddress = trainerDevice->getAddress();
   clientPeerName = trainerDevice->getName().c_str();
+  strncpy(trainerName, clientPeerName.c_str(), sizeof(trainerName) - 1);
   memcpy(&clientPeerAddress, MyAddress.getBase()->val, 6);
   uint8_t addressType = MyAddress.getBase()->type;
 #ifdef DEBUG
@@ -374,6 +380,13 @@ void NimBLEManager::clientScanCallbacksOnResult(const NimBLEAdvertisedDevice* ad
     // We have found a device, let us now see if it contains the Kickr CP service we are looking for.
     if ( (advertisedDevice->getAppearance() == BLE_APPEARANCE_GENERIC_CYCLING) && \
          (advertisedDevice->isAdvertisingService(UUID16_SVC_CYCLING_POWER)) ) {
+      std::string name = advertisedDevice->getName();
+      std::string address = advertisedDevice->getAddress().toString();
+      if (!UTILS::matchesTrainerFilter(name, address)) {
+        LOG("Trainer found: [%s] [%s] -> skipped (TRAINER_FILTER = \"%s\")", name.c_str(), address.c_str(), TRAINER_FILTER);
+        return;
+      }
+      LOG("Trainer found: [%s] [%s] -> connecting", name.c_str(), address.c_str());
       NimBLEDevice::getScan()->stop();
       trainerDevice = advertisedDevice;  // NIMBLE --> Just save the reference now, no need to copy the object
       // Create dedicated xTask and make the client connection work!
@@ -390,6 +403,8 @@ void NimBLEManager::startScanning(void) {
   pNimBLEScan->setInterval(ScanInterval);
   pNimBLEScan->setWindow(ScanWindow);
   pNimBLEScan->setActiveScan(true);
+  // With a trainer filter, keep reporting devices: the name may only arrive in a later scan response
+  if (std::string(TRAINER_FILTER).length() > 0) pNimBLEScan->setDuplicateFilter(false);
   LOG("\nClient Starts Scanning for Server Device (Wahoo Kickr)!");
   // Start scanning for undetermined time span -> 0
   // isContinue = false -> clear previous scan results, restart = false

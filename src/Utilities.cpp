@@ -1,4 +1,10 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #include "Utilities.h"
+#include "config/configNimBLE.h"
 #include <cmath>
 
 // -------------------------------------------------------------------------------------------
@@ -21,6 +27,31 @@ double const UTILS::defaultGearRatio = DEFAULTGEARRATIO;
 // Known gear ratios for gears 1 to 24
 const std::vector<float> UTILS::knownRatios = {0.75, 0.87, 0.99, 1.11, 1.23, 1.38, 1.53, 1.68, 1.86, 2.04, 2.22, 2.40, 2.61, 2.82, \
                                               3.03, 3.24, 3.49, 3.74, 3.99, 4.24, 4.54, 4.84, 5.14, 5.49};
+
+volatile double UTILS::totalWeightKg = DEFAULT_TOTAL_WEIGHT_KG;
+volatile int UTILS::currentGear = 0;
+volatile float UTILS::currentGearRatio = 0.0f;
+
+bool UTILS::matchesTrainerFilter(const std::string& name, const std::string& address) {
+  std::string filter = TRAINER_FILTER;
+  if (filter.empty()) return true;  // no filter: accept the first trainer
+  auto lower = [](std::string s) { for (auto &c : s) c = (char)tolower((unsigned char)c); return s; };
+  filter = lower(filter);
+  if (lower(address) == filter) return true;                    // full MAC address
+  return lower(name).find(filter) != std::string::npos;         // (part of) the name
+}
+
+double UTILS::getEffectiveCrr(void) {
+  double crr = UTILS::rollingResistanceCoefficient;
+  if (!USE_ZWIFT_CRR_CW || !(crr >= 0.001 && crr <= 0.02)) crr = DEFAULT_CRR;
+  return crr;
+}
+
+double UTILS::getEffectiveCw(void) {
+  double cw = UTILS::windResistanceCoefficient;
+  if (!USE_ZWIFT_CRR_CW || !(cw >= 0.1 && cw <= 1.5)) cw = DEFAULT_CW;
+  return cw;
+}
 
 void UTILS::setTrainerCrr(double trainerCrr) {
   UTILS::rollingResistanceCoefficient = trainerCrr;

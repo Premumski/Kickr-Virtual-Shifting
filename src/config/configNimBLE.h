@@ -1,10 +1,27 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #ifndef CONFIG_NIMBLE_H_
 #define CONFIG_NIMBLE_H_
 
 // ---------------------------------------------------------------------------------------
 // NimBLE Client, Server related settings ------------------------------------------------
 #define BLE_APPEARANCE_GENERIC_CYCLING 0 // Wahoo sets this always to zero!
+// Name this dongle advertises to Zwift. With two dongles give each its own name, e.g. "KICKRS1" / "KICKRS2"
 #define THISDEVICENAME "KICKRS" // Shortname 
+
+// ---------------------------------------------------------------------------------------
+// Select ONE specific KICKR when several trainers are in Bluetooth range.
+// ""  = connect to the first KICKR found (original behaviour).
+// Otherwise (not case-sensitive) either a part of the trainer's Bluetooth name as shown in the
+// Wahoo app or on the Zwift pairing screen, e.g. "KICKR 1A2B" or just "1A2B",
+// or its MAC address, e.g. "f4:12:fa:3b:9c:01".
+// Tip: the dongle display shows the ID of the connected KICKR ("1A2B") in the Kickr row.
+// For a list of all trainers found: enable "#define GLOBAL_DEBUG" in config/configDebug.h and
+// "#define CDC_JTAG" in the sketch, then open the Serial Monitor.
+#define TRAINER_FILTER "86F8"   // only connect to "KICKR 86F8"
 
 // ---------------------------------------------------------------------------------------
 // Wahoo has realeased KICKR (firmware) versions that expose FTMS in addition to CPS

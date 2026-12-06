@@ -1,3 +1,8 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #ifndef CYCLINGPOWER_H
 #define CYCLINGPOWER_H
 
@@ -39,6 +44,11 @@ private:
                                               uint8_t* pData, size_t length, bool isNotify) __attribute__((always_inline));
 
   uint16_t trainerInstantPower = 0;
+  uint16_t trainerInstantCadence = 0;     // rpm, from CP Measurement crank revolution data
+  uint16_t lastCrankRevs = 0, lastCrankEventTime = 0;
+  bool haveCrankData = false;
+  unsigned long lastCrankChangeMillis = 0;
+  void parseCrankCadence(const uint8_t* data, size_t length);
   void static xTaskClientWriteWithResponse(void *parameter);
   TaskHandle_t xTaskClientWriteWithResponseHandle = NULL;
   QueueHandle_t writeQueue = nullptr;
@@ -48,6 +58,13 @@ private:
     uint8_t data[CPS_MAX_PAYLOAD];
     uint8_t length;
   };
+
+  // State of the wheel circumference method (what was last sent to the trainer)
+  uint16_t lastSentCircumference_01mm = 0;  // 0 = unknown -> send again
+  float lastSentGrade = NAN;                // NAN = unknown -> send again
+  bool simParamsNeeded = true;              // (re)send 0x43 before the next grade
+  double lastSentWeightKg = 0, lastSentCrr = 0, lastSentCw = 0;
+  void resetWheelMethodState(void);
   
 public:
   ~CPS();
@@ -62,11 +79,14 @@ public:
   void client_CP_Subscribe(void); 
   void client_CP_Unsubscribe(void);
   uint16_t getInstantPower(void);
-  void client_WriteWithResponse(uint8_t* data, size_t length);
+  uint16_t getInstantCadence(void);
+  bool client_WriteWithResponse(uint8_t* data, size_t length);
   void write_UnlockCommand(void);
   void write_WheelCircumference(double wheelDiameter_m);
-  void write_SimMode(uint16_t riderWeight, uint16_t RRC, uint16_t WRC);
-  void write_SimGrade(float grade);
+  bool write_WheelCircumference_mm(double circumference_mm);
+  bool write_SimParameters(double totalWeightKg, double crr, double cw);
+  bool write_SimMode(uint16_t riderWeight, uint16_t RRC, uint16_t WRC);
+  bool write_SimGrade(float grade);
   void write_SimWindResistance(uint16_t WRC);
   void setTrainerInNeutral(void);
   void write_ErgMode(uint16_t targetPower_W);

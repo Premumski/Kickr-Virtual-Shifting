@@ -1,3 +1,7 @@
+> **Modified fork (Premumski, 2026-12-06)** of [Berg0162/Kickr-Virtual-Shifting](https://github.com/Berg0162/Kickr-Virtual-Shifting), GPL-3.0.
+> Virtual Shifting via the Wahoo wheel circumference instead of grade scaling, plus fixes; tuned for KICKR v4/v5
+> with 52T chainring and Zwift Cog. See [MODIFICATIONS.md](MODIFICATIONS.md). Not affiliated with the original author.
+
 # <img src="/media/ESP32_Icon.png" width="110" height="34" align="bottom" alt="ESP32 Icon"> Kickr-Virtual-Shifting
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)

@@ -1,3 +1,8 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #ifndef NIMBLEMANAGER_H
 #define NIMBLEMANAGER_H
 
@@ -44,6 +49,7 @@ bool isAdvertising(void);
 void setupAdvertising(void);
 
 bool clientIsConnected = false;
+char trainerName[32] = {};  // Bluetooth name of the connected KICKR (for display)
 bool clientIsDiscoveringServices = false;
 void clientConnectionCallbacksOnConnect(NimBLEClient* pClient);
 void clientConnectionCallbacksOnDisconnect(NimBLEClient* pClient, int reason);

@@ -1,3 +1,8 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #include "VirtualShifting.h"
 
 // Include CPS class
@@ -226,7 +231,8 @@ void ZVS::notifyZwiftAsyncTrainerData(void) {
   trainerCadence = FTMS::getInstance()->getInstantCadence();
   LOG("Notify ASYNC Trainer Data -> Power: %d Cadence: %d", trainerPower, trainerCadence);
 #else
-  // CPS does not expose cadence
+  // Cadence from the CP Measurement crank data (0 if the KICKR does not send it)
+  trainerCadence = CPS::getInstance()->getInstantCadence();
   LOG("Notify ASYNC Trainer Data -> Power: %d", trainerPower);
 #endif
   std::vector<uint8_t> notificationData = generateZwiftAsyncNotificationData(trainerPower, trainerCadence, 0, 0, 0, 0);
@@ -346,6 +352,9 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
 #endif
             if (zwiftGearRatio == 0) updateTrainerMode(UTILS::TrainerMode::SIM_MODE);
             else updateTrainerMode(UTILS::TrainerMode::SIM_MODE_VIRTUAL_SHIFTING);
+            // Publish the current gear (e.g. for the dongle display), 0 = Virtual Shifting off
+            UTILS::currentGearRatio = (float)zwiftGearRatio/10000;
+            UTILS::currentGear = (zwiftGearRatio == 0) ? 0 : UTILS::getGearNumberFromRatio((float)zwiftGearRatio/10000);
 
             if (requestValues.find(0x20) != requestValues.end()) {
               zwiftBicycleWeight = requestValues.at(0x20);
@@ -355,11 +364,17 @@ void ZVS::processZwiftSyncRequest(std::vector<uint8_t> *requestData) {
               LOG(" -> zwiftBicycleWeight: %4.1f zwiftUserWeight: %4.1f", (float)zwiftBicycleWeight/100, \
                                                                                       (float)zwiftUserWeight/100);
                                                                                       
+#ifdef VS_WHEEL_CIRCUMFERENCE_METHOD
+              // Total mass = rider + bike; sent to the trainer (0x43) by CPS::updateTrainerResistance()
+              if ((zwiftBicycleWeight + zwiftUserWeight) > 2000) // > 20 kg: plausible
+                UTILS::totalWeightKg = ((double)zwiftBicycleWeight + (double)zwiftUserWeight) / 100.0;
+#else
               // Start Wahoo CPS special
               CPS::getInstance()->write_WheelCircumference(UTILS::wheelDiameter);
               uint16_t RRC = (uint16_t)round(UTILS::rollingResistanceCoefficient * 100000.0);
               uint16_t WRC = (uint16_t)round(UTILS::windResistanceCoefficient * 10000.0);
               CPS::getInstance()->write_SimMode(zwiftUserWeight, RRC, WRC);
+#endif
 #ifdef FTMS_ENABLE
               FTMS::getInstance()->client_Wakeup_FTMS();
 #endif

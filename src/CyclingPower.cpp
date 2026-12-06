@@ -1,6 +1,12 @@
+// ------------------------------------------------------------------------------------------------
+// MODIFIED 2026-12-06 by Premumski (https://github.com/Premumski/Kickr-Virtual-Shifting),
+// a modified version of Kickr-Virtual-Shifting by J. van den Berg (Berg0162), GPL-3.0.
+// Changes: see MODIFICATIONS.md. This file remains licensed under GPL-3.0 (see LICENSE).
+// ------------------------------------------------------------------------------------------------
 #include "CyclingPower.h"
 #include "NimBLEManager.h"
 #include "Utilities.h"
+#include "VirtualShifting.h"
 #include "config/configNimBLE.h"
 // ------------------------------------------------------------------------------------------------
 // COMPILER DIRECTIVE to allow/suppress DEBUG messages that help debugging...
@@ -108,6 +114,14 @@ void CPS::client_CP_Measurement_Notify_Callback(NimBLERemoteCharacteristic* pBLE
   memcpy(buffer, pData, length);
   // Set Trainer Instant Power value UINT16
   memcpy(&trainerInstantPower, &buffer[2], 2); // Transfer buffer fields to variable
+  // Cadence from crank revolution data (if the KICKR sends it)
+  parseCrankCadence(buffer, length);
+  // Push fresh power/cadence to Zwift's Virtual Shifting channel on EVERY trainer measurement.
+  // The original only did this when Zwift happened to send a grade/ERG command, so Zwift
+  // received power on that channel late and irregularly, and cadence always as 0.
+  if(NimBLEManager::getInstance()->serverIsConnected) {
+    ZVS::getInstance()->notifyZwiftAsyncTrainerData();
+  }
 
 #ifdef DEBUG_CP_MEASUREMENT
   std::string hexString = UTILS::getHexString(buffer, static_cast<uint8_t>(length));
@@ -295,6 +309,7 @@ void CPS::client_CP_Subscribe(void) {
   delay(5); // Time to settle after subscribe
   write_UnlockCommand();
   LOG("Client sends CP Control Point: [20 EE FC] -> Wahoo Unlock Command Key");
+  resetWheelMethodState();  // send SIM parameters, wheel size and grade again after (re)connect
   delay(50); // Give the Wahoo trainer some time to wake up
   // -------------------------------------------------------------------------------------- 
 };
@@ -311,6 +326,40 @@ void CPS::client_CP_Unsubscribe(void) {
 
 uint16_t CPS::getInstantPower(void) {
   return trainerInstantPower;
+};
+
+uint16_t CPS::getInstantCadence(void) {
+  // No new crank event for 3 s -> rider stopped pedalling
+  if (haveCrankData && (millis() - lastCrankChangeMillis > 3000)) trainerInstantCadence = 0;
+  return trainerInstantCadence;
+};
+
+void CPS::parseCrankCadence(const uint8_t* data, size_t length) {
+  // Bluetooth Cycling Power Measurement: flags(2) power(2) then optional fields in this order
+  if (length < 4) return;
+  uint16_t flags = data[0] | (data[1] << 8);
+  if (!(flags & 0x20)) return;                // bit 5: crank revolution data present
+  size_t offset = 4;
+  if (flags & 0x01) offset += 1;              // bit 0: pedal power balance
+  if (flags & 0x04) offset += 2;              // bit 2: accumulated torque
+  if (flags & 0x10) offset += 6;              // bit 4: wheel revolution data (uint32 + uint16)
+  if (length < offset + 4) return;
+  uint16_t crankRevs = data[offset] | (data[offset + 1] << 8);
+  uint16_t eventTime = data[offset + 2] | (data[offset + 3] << 8);  // 1/1024 s
+  if (haveCrankData) {
+    uint16_t dRevs = (uint16_t)(crankRevs - lastCrankRevs);   // uint16 roll-over safe
+    uint16_t dTime = (uint16_t)(eventTime - lastCrankEventTime);
+    if (dRevs > 0 && dTime > 0) {
+      uint32_t rpm = ((uint32_t)dRevs * 60u * 1024u) / dTime;
+      if (rpm < 250) trainerInstantCadence = (uint16_t)rpm;
+      lastCrankChangeMillis = millis();
+    }
+  } else {
+    lastCrankChangeMillis = millis();
+  }
+  lastCrankRevs = crankRevs;
+  lastCrankEventTime = eventTime;
+  haveCrankData = true;
 };
 
 void CPS::xTaskClientWriteWithResponse(void* parameter) {
@@ -338,14 +387,19 @@ void CPS::xTaskClientWriteWithResponse(void* parameter) {
   }
 };
 
-void CPS::client_WriteWithResponse(uint8_t* data, size_t length) {
-    if (!writeQueue || length > CPS_MAX_PAYLOAD) return;
+bool CPS::client_WriteWithResponse(uint8_t* data, size_t length) {
+    if (!writeQueue || length > CPS_MAX_PAYLOAD) return false;
 
     CPSWriteItem item;
     memcpy(item.data, data, length);
     item.length = length;
 
-    xQueueSend(writeQueue, &item, 0);
+    // Wait briefly if the queue is full instead of silently dropping the command
+    if (xQueueSend(writeQueue, &item, pdMS_TO_TICKS(100)) != pdTRUE) {
+      LOG(">>> CPS CP Error: write queue full, command dropped");
+      return false;
+    }
+    return true;
 };
 
 void CPS::write_UnlockCommand(void) {
@@ -355,26 +409,49 @@ void CPS::write_UnlockCommand(void) {
 };
 
 void CPS::write_WheelCircumference(double wheelDiameter_m) {
+  // Legacy signature (diameter in m) -> circumference in mm
+  write_WheelCircumference_mm((double)UTILS::pi * wheelDiameter_m * 1000.0);
+};
+
+bool CPS::write_WheelCircumference_mm(double circumference_mm) {
   // Wahoo CPS opcode for Set Wheel Circumference
+  // Unit is 0.1 mm (confirmed by GoldenCheetah, qdomyos-zwift and a sniff of the Wahoo app),
+  // so the maximum is 6553.5 mm. The original code sent whole mm, i.e. a 10x too small wheel.
   const uint8_t OPCODE_SET_WHEEL_CIRCUMFERENCE = 0x48;
 
-  // Calculate circumference in millimeters
-  float circumference_m  = (float)UTILS::pi * wheelDiameter_m;
-  uint16_t circumference_mm = (uint16_t)(circumference_m * 1000.0f);
+  double value = circumference_mm * 10.0;
+  if (value < 1.0) value = 1.0;
+  if (value > 65535.0) value = 65535.0;
+  uint16_t circumference_01mm = (uint16_t)lround(value);
 
   uint8_t cpwtData[3];
   cpwtData[0] = OPCODE_SET_WHEEL_CIRCUMFERENCE;
-  cpwtData[1] = circumference_mm & 0xFF;         // LSB
-  cpwtData[2] = (circumference_mm >> 8) & 0xFF;  // MSB
+  cpwtData[1] = circumference_01mm & 0xFF;         // LSB
+  cpwtData[2] = (circumference_01mm >> 8) & 0xFF;  // MSB
 
-  LOG("Client sends to Wahoo Control Point: [ %02X %02X %02X ] --> Set wheel circumference: %u mm",
-    cpwtData[0], cpwtData[1], cpwtData[2], circumference_mm);
+  LOG("Client sends to Wahoo Control Point: [ %02X %02X %02X ] --> Set wheel circumference: %.1f mm",
+    cpwtData[0], cpwtData[1], cpwtData[2], circumference_01mm / 10.0);
 
   // Legacy KICKR requires write-with-response
-  client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  return client_WriteWithResponse(cpwtData, sizeof(cpwtData));
 };
 
-void CPS::write_SimMode(uint16_t riderWeight, uint16_t RRC, uint16_t WRC) {
+bool CPS::write_SimParameters(double totalWeightKg, double crr, double cw) {
+  // Wahoo 0x43: weight in kg*100, Crr and Cw scaled as configured in configKickr.h
+  double w = totalWeightKg * 100.0;  if (w < 0) w = 0;  if (w > 65535.0) w = 65535.0;
+  double r = crr * WAHOO_CRR_SCALE;  if (r < 0) r = 0;  if (r > 65535.0) r = 65535.0;
+  double c = cw  * WAHOO_CW_SCALE;   if (c < 0) c = 0;  if (c > 65535.0) c = 65535.0;
+  LOG("Sim parameters: weight %.1f kg, Crr %.4f, Cw %.3f kg/m", totalWeightKg, crr, cw);
+  return write_SimMode((uint16_t)lround(w), (uint16_t)lround(r), (uint16_t)lround(c));
+};
+
+void CPS::resetWheelMethodState(void) {
+  lastSentCircumference_01mm = 0;
+  lastSentGrade = NAN;
+  simParamsNeeded = true;
+};
+
+bool CPS::write_SimMode(uint16_t riderWeight, uint16_t RRC, uint16_t WRC) {
   // riderWeight: kg * 100  (e.g. 72.0 kg -> 7200)
   // RRC: rolling resistance coefficient * 10^5
   // WRC: wind resistance coefficient * 10^4
@@ -399,10 +476,10 @@ void CPS::write_SimMode(uint16_t riderWeight, uint16_t RRC, uint16_t WRC) {
     cpwtData[0], cpwtData[1], cpwtData[2], cpwtData[3], cpwtData[4], cpwtData[5], cpwtData[6]);
 
   // Write with response (required by legacy Kickr firmware)
-  client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  return client_WriteWithResponse(cpwtData, sizeof(cpwtData));
 };
 
-void CPS::write_SimGrade(float grade) {
+bool CPS::write_SimGrade(float grade) {
   // grade is provided in percent (e.g. 6.5 for 6.5%)
   // Wahoo expects a normalized value in range [-1.0 .. +1.0]
 
@@ -425,10 +502,15 @@ void CPS::write_SimGrade(float grade) {
     cpwtData[0], cpwtData[1], cpwtData[2], grade);
 
   // Legacy Kickr requires write-with-response
-  client_WriteWithResponse(cpwtData, sizeof(cpwtData));
+  return client_WriteWithResponse(cpwtData, sizeof(cpwtData));
 };
 
 void CPS::setTrainerInNeutral(void) {
+#ifdef VS_WHEEL_CIRCUMFERENCE_METHOD
+    // Leave the trainer with its normal wheel size, so riding without the dongle feels normal
+    write_WheelCircumference_mm(WHEEL_CIRCUMFERENCE_MM);
+    resetWheelMethodState();
+#endif
     write_SimGrade(0.0f);
 };
 
@@ -463,6 +545,53 @@ void CPS::write_ErgMode(uint16_t targetPower_W) {
 };
 
 void CPS::updateTrainerResistance(UTILS::TrainerMode zwiftTrainerMode, uint64_t zwiftPower, int64_t zwiftGrade, uint64_t zwiftGearRatio) {
+#ifdef VS_WHEEL_CIRCUMFERENCE_METHOD
+  // ---------------- Wheel circumference method ----------------
+  if (zwiftTrainerMode == UTILS::TrainerMode::ERG_MODE) {
+    write_ErgMode((uint16_t)zwiftPower);
+    // ERG overrides SIM: SIM parameters and grade must be sent again when leaving ERG
+    simParamsNeeded = true;
+    lastSentGrade = NAN;
+    return;
+  }
+
+  // SIM mode (gear ratio 0) or SIM mode + Virtual Shifting
+  double weightKg = UTILS::totalWeightKg;
+  double crr = UTILS::getEffectiveCrr();
+  double cw  = UTILS::getEffectiveCw();
+  if (simParamsNeeded || fabs(weightKg - lastSentWeightKg) > 0.05 ||
+      fabs(crr - lastSentCrr) > 0.00005 || fabs(cw - lastSentCw) > 0.0005) {
+    if (write_SimParameters(weightKg, crr, cw)) {
+      lastSentWeightKg = weightKg; lastSentCrr = crr; lastSentCw = cw;
+      simParamsNeeded = false;
+    }
+    lastSentGrade = NAN;  // grade has to follow 0x43
+  }
+
+  // circumference' = circumference * virtualRatio / physicalRatio
+  double circumference_mm = WHEEL_CIRCUMFERENCE_MM;
+  if (zwiftTrainerMode == UTILS::TrainerMode::SIM_MODE_VIRTUAL_SHIFTING && zwiftGearRatio > 0) {
+    double virtualRatio = ((double)zwiftGearRatio / 10000.0) * VS_GEAR_SCALE;
+    circumference_mm = WHEEL_CIRCUMFERENCE_MM * virtualRatio / PHYSICAL_GEAR_RATIO;
+  }
+  double c01 = circumference_mm * 10.0;
+  if (c01 > 65535.0) c01 = 65535.0;
+  uint16_t circumference_01mm = (uint16_t)lround(c01);
+  if (circumference_01mm != lastSentCircumference_01mm) {
+    if (write_WheelCircumference_mm(circumference_mm))
+      lastSentCircumference_01mm = circumference_01mm;
+    lastSentGrade = NAN;  // resend grade after a shift, as qdomyos-zwift does
+  }
+
+  // Zwift grade (0.01 %) passed on unchanged, only the DIFFICULTY setting is applied
+  float grade = ((float)zwiftGrade / 100.0f) * ((float)UTILS::difficulty / 100.0f);
+  if (isnan(lastSentGrade) || fabsf(grade - lastSentGrade) >= 0.01f) {
+    if (write_SimGrade(grade))
+      lastSentGrade = grade;
+  }
+  return;
+#else
+
   // SIM Mode (NO VS), use simple Track Resistance
   if (zwiftTrainerMode == UTILS::TrainerMode::SIM_MODE) {
     float grade = (float)zwiftGrade / 100.0f;
@@ -483,6 +612,7 @@ void CPS::updateTrainerResistance(UTILS::TrainerMode zwiftTrainerMode, uint64_t 
     // ERG Mode -> Write Target Power 
     write_ErgMode((uint16_t)zwiftPower);
   }
+#endif
 };
 
 
